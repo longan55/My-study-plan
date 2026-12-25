@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>工业物联网协议精讲 · 12 个月学习手册</title>
+<style>
+  :root{
+    --ink:#16181d; --gray:#4b5563; --mut:#8b95a5; --line:#e5e8ee;
+    --blue:#1971c2; --blue-bg:#eff6ff; --teal:#0c8599; --org:#e8590c; --org-bg:#fff7ed;
+    --red:#d6336c; --red-bg:#fff1f3; --grn:#2f9e44; --grn-bg:#f0fdf4; --pur:#7048e8; --pur-bg:#f5f3ff;
+    --code-bg:#0f172a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#fbfbfd;color:var(--ink);
+    font:15px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;}
+  .wrap{display:grid;grid-template-columns:250px minmax(0,1fr);gap:0;max-width:1400px;margin:0 auto}
+  nav{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:28px 18px;border-right:1px solid var(--line);background:#fff}
+  nav h4{font-size:12px;letter-spacing:.12em;color:var(--mut);margin:0 0 12px;text-transform:uppercase}
+  nav a{display:block;padding:5px 8px;color:var(--gray);text-decoration:none;font-size:13.5px;border-radius:6px}
+  nav a:hover{background:#f3f5f9;color:var(--ink)}
+  main{padding:44px 52px 100px;min-width:0}
+  h1{font-size:31px;line-height:1.3;margin:0 0 10px;letter-spacing:-.01em}
+  .sub{color:var(--gray);font-size:15px;margin:0 0 26px}
+  h2{font-size:22px;margin:56px 0 6px;padding-top:14px;letter-spacing:-.01em}
+  h2 .num{color:var(--mut);font-weight:400;margin-right:8px;font-variant-numeric:tabular-nums}
+  h3{font-size:16.5px;margin:30px 0 8px}
+  h4{font-size:14.5px;margin:20px 0 6px;color:var(--gray)}
+  p{margin:8px 0}
+  ul,ol{margin:8px 0 8px 22px;padding:0}
+  li{margin:4px 0}
+  code{font:13px/1.5 "SFMono-Regular",Consolas,"Liberation Mono",monospace;background:#eef1f6;border-radius:4px;padding:1px 5px}
+  pre{background:var(--code-bg);color:#d6e2f5;padding:16px 18px;border-radius:10px;overflow:auto;font:12.8px/1.62 "SFMono-Regular",Consolas,"Liberation Mono",monospace;margin:12px 0}
+  pre .c{color:#7f8ea8}
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.6px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#f5f7fa;font-weight:600;white-space:nowrap}
+  tr:nth-child(even) td{background:#fcfdff}
+  .hero{border:1px solid var(--line);background:#fff;border-radius:14px;padding:24px 26px;margin:0 0 8px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 0}
+  .kpi{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .kpi b{display:block;font-size:20px;letter-spacing:-.02em}
+  .kpi span{font-size:12.5px;color:var(--mut)}
+  .card{border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:14px 0;background:#fff}
+  .card.l{border-left:4px solid var(--blue)}
+  .card.o{border-left:4px solid var(--org);background:var(--org-bg)}
+  .card.r{border-left:4px solid var(--red);background:var(--red-bg)}
+  .card.g{border-left:4px solid var(--grn);background:var(--grn-bg)}
+  .card.p{border-left:4px solid var(--pur);background:var(--pur-bg)}
+  .tag{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:999px;background:#eef1f6;color:var(--gray);margin-right:6px;white-space:nowrap}
+  .tag.b{background:var(--blue-bg);color:var(--blue)}
+  .tag.o{background:var(--org-bg);color:var(--org)}
+  .tag.g{background:var(--grn-bg);color:var(--grn)}
+  .tag.r{background:var(--red-bg);color:var(--red)}
+  .files{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:14px 0}
+  .file{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff;text-decoration:none;color:inherit;display:block}
+  .file:hover{border-color:var(--blue);box-shadow:0 2px 10px rgba(25,113,194,.08)}
+  .file img{width:100%;height:104px;object-fit:cover;object-position:top left;border-radius:6px;border:1px solid var(--line);margin-bottom:8px;display:block}
+  .file b{display:block;font-size:13.5px;margin-bottom:3px}
+  .file span{font-size:12px;color:var(--mut)}
+  details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0;background:#fff}
+  details summary{cursor:pointer;font-weight:600;font-size:14px}
+  details[open] summary{margin-bottom:8px}
+  .q{font-size:14px;font-weight:600;margin:14px 0 4px}
+  .a{font-size:13.6px;color:var(--gray)}
+  hr{border:0;border-top:1px solid var(--line);margin:36px 0}
+  .note{font-size:13px;color:var(--mut)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .chk{font-size:13.6px}
+  .chk li{list-style:none;margin:5px 0 5px -14px}
+  .chk li:before{content:"☐";margin-right:8px;color:var(--mut)}
+  @media (max-width:900px){
+    .wrap{grid-template-columns:1fr}
+    nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}
+    main{padding:26px 20px 60px}
+    .files,.grid2,.kpis{grid-template-columns:1fr}
+  }
+  @media print{nav{display:none}.wrap{display:block}main{padding:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <h4>目录</h4>
+  <a href="#how">0 · 怎么用这份资料</a>
+  <a href="#model">1 · 能力模型与自检</a>
+  <a href="#plan">2 · 12 个月计划表</a>
+  <a href="#proto">3 · 协议原理精讲</a>
+  <a href="#modbus">3.1 Modbus</a>
+  <a href="#mqtt">3.2 MQTT 5.0 / Sparkplug B</a>
+  <a href="#opcua">3.3 OPC UA</a>
+  <a href="#mc">3.4 三菱 MC</a>
+  <a href="#others">3.5 其他协议速查</a>
+  <a href="#bytes">4 · 字节级工具箱 + Go 代码</a>
+  <a href="#gw">5 · 网关设计</a>
+  <a href="#sd">6 · 系统设计三题</a>
+  <a href="#interview">7 · 面试 20 题</a>
+  <a href="#lab">8 · 抓包与实验清单</a>
+  <a href="#res">9 · 资源与输出</a>
+</nav>
+<main>
+
+<div class="hero">
+  <h1>工业物联网全链路 · Go · 协议精通</h1>
+  <p class="sub">从「能干活」到「能定方案」：一份可执行、可验收的 12 个月学习资料。配套 4 张 Excalidraw 原理拆解画布。</p>
+  <div class="kpis">
+    <div class="kpi"><b>4 阶段</b><span>协议深度 → 网关抽象 → 平台链路 → 标准输出</span></div>
+    <div class="kpi"><b>3 个协议</b><span>零依赖手写：Modbus · MC · MQTT 5.0</span></div>
+    <div class="kpi"><b>2 个项目</b><span>多协议客户端库 + 可插拔数采网关</span></div>
+    <div class="kpi"><b>1 条主线</b><span>从「一个字节」讲到「一条时序数据」</span></div>
+  </div>
+</div>
+
+<h2 id="how"><span class="num">0</span>怎么用这份资料</h2>
+<p>四张画布是「图」，本手册是「文 + 代码」。建议顺序：</p>
+<ol>
+  <li><b>先看图建立骨架</b>：把 <code>.excalidraw</code> 文件拖进 <a href="https://excalidraw.com" target="_blank">excalidraw.com</a>（菜单 → Open → 选择文件）即可编辑。每张图都可以直接当团队分享的底稿。</li>
+  <li><b>再按阶段做实验</b>：本手册第 3、4 章给出每个协议的「必背点 + 验收标准 + 抓包验证点」，第 8 章是实验清单。</li>
+  <li><b>用自检表打分</b>：第 1、7 章是可勾选的清单，答不上来的就是你下一周的任务。</li>
+</ol>
+
+<div class="files">
+  <a class="file" href="00-能力模型与12个月路线图.excalidraw"><img src="预览/00-能力模型与12个月路线图.png" alt="00-能力模型与12个月路线图"><b>00 · 能力模型与 12 个月路线图</b><span>三件事分水岭 / 技术栈三梯队 / 四阶段验收</span></a>
+  <a class="file" href="01-传输分帧与Modbus-MQTT字节拆解.excalidraw"><img src="预览/01-传输分帧与Modbus-MQTT字节拆解.png" alt="01-传输分帧与Modbus-MQTT字节拆解"><b>01 · 传输分帧 + Modbus + MQTT 字节拆解</b><span>粘包/半包、MBAP 逐字节、RTU、CONNECT 19 字节</span></a>
+  <a class="file" href="02-OPC-UA架构-三菱MC-字节级与排障.excalidraw"><img src="预览/02-OPC-UA架构-三菱MC-字节级与排障.png" alt="02-OPC-UA架构-三菱MC-字节级与排障"><b>02 · OPC UA + 三菱 MC + 字节级 + 排障树</b><span>四层栈、八步建链、地址空间建模、端序工具箱</span></a>
+  <a class="file" href="03-边缘网关架构与可靠性设计.excalidraw"><img src="预览/03-边缘网关架构与可靠性设计.png" alt="03-边缘网关架构与可靠性设计"><b>03 · 边缘网关架构与可靠性</b><span>五段管道、Driver 接口、状态机、容量公式</span></a>
+</div>
+<p class="note">同目录 <code>预览/</code> 下有 PNG 预览图（由 Excalidraw 官方导出器 <code>exportToBlob</code> 生成，与画布内所见一致），不方便打开画布时先看预览。</p>
+
+<h2 id="model"><span class="num">1</span>能力模型与自检</h2>
+<p>「会调 SDK」和「专家」的差别不在会不会用，而在三件事能不能独立完成。<b>下面每条都是可验证的动作</b>，不是形容词。</p>
+
+<div class="grid2">
+  <div class="card l">
+    <h4>协议层 · 从「会调」到「会造」</h4>
+    <ul class="chk">
+      <li>能不查库文档，按规范手写一个 Modbus TCP 客户端</li>
+      <li>能对着 pcap 逐字节解释一次读写交互</li>
+      <li>能自己构造并解析 MQTT 5.0 的 CONNECT/PUBLISH（含属性）</li>
+      <li>能复现并归因 5 类 Modbus 异常码</li>
+      <li>能判断故障在电气层 / 传输层 / 协议层 / 语义层</li>
+      <li>能说清一种协议为什么这样设计（取舍，而非字段）</li>
+    </ul>
+  </div>
+  <div class="card p">
+    <h4>系统层 · 从「跑通」到「设计」</h4>
+    <ul class="chk">
+      <li>能设计 Driver 接口，新协议 2 天接入且不改核心</li>
+      <li>能说清建模粒度（设备/通道/点位 vs 扁平 tag）的代价</li>
+      <li>能给出断网 72h 不丢数据的方案与容量数字</li>
+      <li>能说清「至少一次 + 幂等」与「恰好一次」的边界</li>
+      <li>能在 10 万连接目标下给出分片、背压、批量策略</li>
+      <li>能用 pprof / metrics 定位一次真实性能问题</li>
+    </ul>
+  </div>
+  <div class="card g">
+    <h4>视野层 · 从「接需求」到「定规范」</h4>
+    <ul class="chk">
+      <li>能写出一份设备接入规范（点表/时标/质量码/命名）</li>
+      <li>能把 OPC UA 伴随规范映射成自己的信息模型</li>
+      <li>能说清 CFX / Sparkplug B 解决了什么、没解决什么</li>
+      <li>有可被他人复用的框架或组件（不是项目里的私有代码）</li>
+      <li>能对外输出：文章 / 分享 / 方案评审</li>
+    </ul>
+  </div>
+  <div class="card r">
+    <h4>你的起点（按你已有经验定位）</h4>
+    <p style="margin:6px 0 0">已有：Go 工程能力、多品牌 PLC/CNC 现场适配、边缘缓存重传、现场交付排障、SMT 产线日志与工艺理解。</p>
+    <p style="margin:6px 0 0"><b>最短路径只补三块</b>：① OPC UA 从 Client 到 Server+建模；② MQTT 5.0 + Sparkplug B + 时序建模；③ 把适配逻辑产品化成可插拔网关。</p>
+  </div>
+</div>
+
+<h2 id="plan"><span class="num">2</span>12 个月计划表</h2>
+<table>
+<tr><th style="width:88px">阶段</th><th style="width:150px">主题</th><th>核心动作</th><th style="width:190px">产出</th><th style="width:230px">验收（可被检验）</th></tr>
+<tr>
+  <td><b>M1–M3</b></td><td>协议深度</td>
+  <td>零依赖手写 Modbus TCP/RTU → 三菱 MC 3E → MQTT 5.0 编解码；每个协议配 Wireshark 逐字节注释；Go 侧精读 GMP / netpoll / GC / pprof</td>
+  <td>Go 多协议客户端库（GitHub）+ 3 份抓包笔记</td>
+  <td>不看 SDK 能讲清每个字节；能复现 5 类异常码；能区分协议层与网络层故障</td>
+</tr>
+<tr>
+  <td><b>M4–M6</b></td><td>协议栈 + 网关抽象</td>
+  <td>OPC UA Client 深挖（会话/订阅/批量/死区）；把 Q03/D-M 暴露成 UA Server；设计 Driver 插件框架；离线缓存 + 会话重附着 + 幂等</td>
+  <td>通用数采网关 v1（南向 3 协议，北向 MQTT + UA Server）</td>
+  <td>新协议 2 天接入不改核心；拔网 72h 不丢不重；进程重启点位连续</td>
+</tr>
+<tr>
+  <td><b>M7–M9</b></td><td>平台链路 + 系统设计</td>
+  <td>EMQX + TDengine + Redis + MySQL；Kafka / gRPC / Protobuf 建模；压测与容量估算</td>
+  <td>端到端 demo + 架构设计文档（含容量/故障/取舍）</td>
+  <td>单机 1w 连接压测报告；能答 10w 设备 / 消息堆积 / 断网补传三题</td>
+</tr>
+<tr>
+  <td><b>M10–M12</b></td><td>标准落地 + 输出</td>
+  <td>Sparkplug B 或 IPC CFX 落地一个；挑 1 个伴随规范做行业映射；写 2–3 篇深度文 + 一次内部分享</td>
+  <td>标准落地模块 + 技术文章 + 面试故事线</td>
+  <td>30 分钟讲透「字节→平台」；方案被同事/外部复用</td>
+</tr>
+</table>
+
+<div class="card o">
+  <b>每周节奏（可持续比冲刺重要）</b>
+  <ul>
+    <li><b>2h 动手</b>：写代码/抓包，必须落成一个 commit 或一篇笔记；</li>
+    <li><b>2h 读规范</b>：只读「字段定义 + 状态机 + 错误码」三部分，别从头读到尾；</li>
+    <li><b>1h 复盘</b>：把本周踩的坑写成「现象 → 归因 → 证据 → 结论」四行，直接就是博客素材。</li>
+  </ul>
+</div>
+
+<h2 id="proto"><span class="num">3</span>协议原理精讲</h2>
+<p>读协议只有一个方法：<b>先看它怎么分帧，再看字段怎么摆，最后看它为什么这么设计</b>。分帧决定你怎么写代码，设计取舍决定你能不能当专家。</p>
+
+<h3 id="modbus">3.1 Modbus TCP / RTU</h3>
+<p><span class="tag b">结构</span>MBAP（7 字节）固定头 + PDU（功能码 + 数据）。Length 字段指「单元ID + PDU」的字节数，不含 MBAP 前 6 字节。</p>
+<table>
+<tr><th style="width:130px">报文</th><th>字节序列（读站号 1、40001 起 1 个寄存器）</th><th style="width:300px">要点</th></tr>
+<tr><td>请求（12B）</td><td><code>00 01 | 00 00 | 00 06 | 01 | 03 | 00 00 | 00 01</code></td><td>事务ID / 协议ID=0 / 长度=6 / 单元ID / 功能码 0x03 / 起始地址 / 数量</td></tr>
+<tr><td>响应（11B）</td><td><code>00 01 | 00 00 | 00 05 | 01 | 03 | 02 | 12 34</code></td><td>长度变 5；ByteCount=2 是<b>字节数</b>不是寄存器数；数据大端</td></tr>
+<tr><td>异常（9B）</td><td><code>00 01 | 00 00 | 00 03 | 01 | 83 | 02</code></td><td>功能码 | 0x80，异常码 1 字节（02=非法地址）</td></tr>
+</table>
+
+<h4>必背的四个坑</h4>
+<ul>
+  <li><b>编号 vs 线上地址</b>：文档 40001 → 线上下发 0。偏 1 位就是异常码 02。用「单点探针」验证，不要猜厂商。</li>
+  <li><b>单次上限</b>：读寄存器 125 个，写寄存器（0x10）123 个。超了设备常直接断连而不是回异常码。</li>
+  <li><b>32 位量跨寄存器</b>：ABCD/CDAB/BADC/DCBA 四种字序都可能出现，写入 123.456 读回比对最省事。</li>
+  <li><b>RTU 没有长度字段</b>：靠 3.5 字符静默 + CRC16（poly 0xA001，init 0xFFFF，低字节在前）。485 半双工必须发送后延时切接收。</li>
+</ul>
+<div class="card r"><b>验收标准</b>：给你一个只有 pcap 的现场，能在 10 分钟内说出「是站号错、地址偏 1、还是字序错」。<br>
+<b>抓包验证点</b>：① 事务ID 是否回显一致；② Length 与实收字节数是否匹配；③ 响应功能码是否置高位；④ 数据段长度是否等于 ByteCount。</div>
+
+<h3 id="mqtt">3.2 MQTT 5.0 与 Sparkplug B</h3>
+<p><span class="tag g">结构</span>固定头 2 字节起（类型/标志 + Remaining Length varint），然后是可变头与载荷。19 字节的 CONNECT 就够建一条连接：</p>
+<pre><code>10 11                          <span class="c">// CONNECT, 剩余长度 17</span>
+00 04 4D 51 54 54              <span class="c">// 协议名 "MQTT"</span>
+05                             <span class="c">// 协议级别 5 = MQTT 5.0</span>
+02                             <span class="c">// 连接标志: clean start</span>
+00 3C                          <span class="c">// keepalive 60s</span>
+00                             <span class="c">// 属性长度 0</span>
+00 04 67 77 30 31              <span class="c">// ClientID "gw01"</span></code></pre>
+
+<h4>QoS 是「往返次数」换「可靠性」</h4>
+<table>
+<tr><th style="width:120px">QoS</th><th>流程</th><th style="width:340px">代价 / 适用</th></tr>
+<tr><td>0 最多一次</td><td>PUBLISH(0x30)</td><td>可能丢；高频遥测、可丢采样</td></tr>
+<tr><td>1 至少一次</td><td>PUBLISH(0x32) → PUBACK(0x40)</td><td>可能重复（DUP=1），必须业务幂等</td></tr>
+<tr><td>2 恰好一次</td><td>PUBLISH(0x34) → PUBREC(0x50) → PUBREL(0x62) → PUBCOMP(0x70)</td><td>两次往返 + 状态机；跨 Broker 集群仍可能重</td></tr>
+</table>
+
+<h4>5.0 里真正有用的六个特性</h4>
+<table>
+<tr><th style="width:300px">特性</th><th>解决什么现场问题</th></tr>
+<tr><td>Session Expiry Interval (0x11)</td><td>断线后会话保留多久：保留 → 重连可续订阅、续未确认消息；0 → 立即清理</td></tr>
+<tr><td>Reason Code / Reason String</td><td>失败可解释：0x87 未授权、0x97 配额超限、0x8F 主题非法、0x91 会话被接管</td></tr>
+<tr><td>Topic Alias (0x23)</td><td>长 topic 压成 2 字节别名，4G 计费场景省 60%+ 带宽</td></tr>
+<tr><td>Receive Maximum / Max Packet Size</td><td>客户端级流控与包大小上限，小内存边缘设备不被打爆</td></tr>
+<tr><td>Shared Subscription <code>$share/g/t</code></td><td>多实例竞争消费，天然负载均衡 —— 平台横向扩容的关键</td></tr>
+<tr><td>Will / Will Delay</td><td>设备掉线由 Broker 代发遗言 → 「离线即告警」，不用自己轮询超时</td></tr>
+</table>
+
+<h4>Sparkplug B：MQTT 之上的工业载荷约定</h4>
+<pre><code>spBv1.0/{group_id}/{msg_type}/{edge_node_id}/{device_id}
+msg_type: NBIRTH NDEATH NDATA NCMD DBIRTH DDEATH DDATA DCMD STATE</code></pre>
+<ul>
+  <li><b>NBIRTH</b> 带全量点位 + name→alias 映射；<b>NDATA</b> 只用 alias → 体积压到 1/3；</li>
+  <li><b>seq</b>（0–255）检测丢包与乱序；<b>bdSeq</b> 把 NDEATH 绑定到具体会话（重启后旧遗言不会误报离线）；</li>
+  <li><b>STATE</b> 表达网关自身健康，与设备数据分离 —— 平台先看 STATE 再判断数据是否可信；</li>
+  <li>数据类型/工程单位/死区写在 birth 里，平台不必维护第二份点表 —— 这是它比裸 MQTT 强的地方。</li>
+</ul>
+<div class="card r"><b>验收标准</b>：能用 net.Conn 手写 CONNECT + SUBSCRIBE + 收 PUBLISH 并解析，中间不借助任何 MQTT 库。<br>
+<b>抓包验证点</b>：① 剩余长度是 varint 不是定长；② 连接标志位顺序；③ QoS1 的 DUP 重发；④ 遗嘱在你 kill -9 后是否被 Broker 发出。</div>
+
+<h3 id="opcua">3.3 OPC UA</h3>
+<p><span class="tag b">四层栈</span>信息模型（AddressSpace）→ 服务（Session/Subscription/Read…）→ 安全通道（SecureChannel）→ 传输映射（UA-TCP:4840 / HTTPS / PubSub）。</p>
+<table>
+<tr><th style="width:210px">步骤</th><th>关键点</th></tr>
+<tr><td>HELF / ACKF</td><td>TCP 建连后互报版本、收发缓冲区、最大消息/块数、EndpointUrl。缓冲区谈小了后面频繁分块</td></tr>
+<tr><td>OpenSecureChannel</td><td>OPN：客户端证书 + Nonce；协商 SecurityPolicy（None / Basic256Sha256 / Aes256Sha256RsaPss）与 Mode</td></tr>
+<tr><td>GetEndpoints</td><td>不加密也能调；「连不上」多半是策略不匹配或证书不受信</td></tr>
+<tr><td>CreateSession</td><td>ClientNonce、SessionTimeout、MaxResponseMessageSize → SessionId + ServerNonce</td></tr>
+<tr><td>ActivateSession</td><td>签名后的 nonce + 用户身份（匿名/用户名/X.509）；失败看 BadUserAccessDenied</td></tr>
+<tr><td>CreateSubscription</td><td>publishingInterval / lifetimeCount / maxKeepAliveCount；间隔太小拖垮设备 CPU</td></tr>
+<tr><td>CreateMonitoredItems</td><td>采样间隔、队列大小、死区（DeadbandValue）—— 降流量的第一手段</td></tr>
+<tr><td>Publish（长轮询）</td><td>客户端挂起，服务端有数据才回；断线后要重新 Publish，不是重新订阅</td></tr>
+</table>
+
+<h4>三层状态：为什么「重连了还是没数据」</h4>
+<table>
+<tr><th style="width:300px">现象 / 错误码</th><th style="width:150px">责任层</th><th>动作</th></tr>
+<tr><td>BadSecureChannelIdInvalid 0x8022</td><td>SecureChannel</td><td>Token 过期/被关闭 → 重发 OPN，别只重连 TCP</td></tr>
+<tr><td>BadSessionIdInvalid 0x8025</td><td>Session</td><td>会话过期 → CreateSession + ActivateSession（或 TransferSession）</td></tr>
+<tr><td>BadNodeIdUnknown 0x8034</td><td>信息模型</td><td>NodeId / 命名空间索引错 → 用 Browse 校验，别硬编码 ns=2</td></tr>
+<tr><td>BadNotConnected 0x808A</td><td>传输</td><td>底层已断 → 退避重连并清理所有上层对象</td></tr>
+<tr><td>BadWaitingForInitialData 0x8032</td><td>Subscription</td><td>正常状态（首包未到），别当故障重试</td></tr>
+<tr><td>订阅静默（无数据无报错）</td><td>Subscription</td><td>重建 MonitoredItem；查 publishingInterval 与死区</td></tr>
+</table>
+
+<h4>建模四问（决定你是「搬运工」还是「信息模型」）</h4>
+<table>
+<tr><th style="width:90px">取舍</th><th>选项 A</th><th>选项 B 与代价</th></tr>
+<tr><td>粒度</td><td>设备 → 通道 → 点位 三级对象（语义强，MES 直接用）</td><td>扁平 tag（快、简单；语义全丢，平台要维护第二份点表）</td></tr>
+<tr><td>类型</td><td>标准 VariableType（AnalogItem / DiscreteItem / TwoState）</td><td>自定义类型（表达力强；第三方客户端不认）</td></tr>
+<tr><td>语义</td><td>EngineeringUnits / EURange / Description / 死区</td><td>只给值（单位与量程散落在 Excel 里，迟早出错）</td></tr>
+<tr><td>权限</td><td>AccessLevel / UserAccessLevel / Method 分级</td><td>全部可写（调试方便，生产环境是事故源）</td></tr>
+</table>
+<div class="card r"><b>验收标准</b>：能把 Q03 的点表映射成 AddressSpace，并让 UaExpert 浏览到「产线 → 设备 → 点位」三层，且 Read/订阅都通。<br>
+<b>抓包验证点</b>：① HELF/ACKF 里的缓冲区协商；② OPN 之后全是密文（需导入私钥）；③ Chunk 头 8 字节（SequenceNumber + RequestId）。</div>
+
+<h3 id="mc">3.4 三菱 MC（3E 帧）</h3>
+<p><span class="tag o">结构</span>副头 0x5000 + 网络号/PC 号/模块 IO/站号 + 数据长度 + 定时器 + 命令 + 子命令 + 软元件 + 点数，<b>全程小端</b>。</p>
+<table>
+<tr><th style="width:150px">部分</th><th>值</th><th style="width:280px">说明</th></tr>
+<tr><td>副头</td><td><code>50 00</code>（响应 <code>D0 00</code>）</td><td>3E 二进制帧；ASCII 帧为 "5000"</td></tr>
+<tr><td>数据长度</td><td><code>0C 00</code></td><td>从定时器到结尾的字节数（此处 12）</td></tr>
+<tr><td>命令 / 子命令</td><td><code>01 04</code> / <code>00 00</code></td><td>0x0401 批量读；子命令 0x0000 字单位，0x0001 位单位</td></tr>
+<tr><td>起始软元件</td><td><code>64 00 00</code></td><td>D100 = 100，3 字节小端</td></tr>
+<tr><td>软元件代码</td><td><code>A8</code></td><td>D=0xA8 M=0x90 X=0x9C Y=0x9D W=0xB4 R=0xAF ZR=0xB0</td></tr>
+<tr><td>结束代码</td><td><code>00 00</code></td><td>C051 点数超限 / C056 指令不存在 / C059 软元件代码错 / C05B 无法执行</td></tr>
+</table>
+<div class="card r"><b>验收标准</b>：能徒手构造 3E 帧读 D100，并能解释为什么 X10 是第 9 个点（X/Y 八进制）。<br>
+<b>注意</b>：3E 无序列号，并发会串包；需要并发就用 4E 帧（多 2 字节序列号）。</div>
+
+<h3 id="others">3.5 其他协议速查</h3>
+<table>
+<tr><th style="width:130px">协议</th><th style="width:150px">传输 / 端口</th><th>关键结构</th><th style="width:250px">一句话考点</th></tr>
+<tr><td>S7（西门子）</td><td>ISO-on-TCP / 102</td><td>COTP CR/CC → S7 Setup → Read Var(0x04)，TS=0x01/0x02/0x04/0x06</td><td>优化块 vs 绝对地址；1200/1500 要开 PUT/GET</td></tr>
+<tr><td>FOCAS（发那科）</td><td>TCP / 8193</td><td>功能号 + 数据块（宏变量/刀具/报警/程序）</td><td>库 API ↔ 协议字段的映射；CNC 侧并发限制</td></tr>
+<tr><td>IEC 60870-5-104</td><td>TCP / 2404</td><td>APCI（0x68 + 1B 长度 + 4B 控制域）+ ASDU（TypeID/VSQ/COT/公共地址/IOA 3B）</td><td>I/S/U 帧、k/w 窗口、总召唤、CP56Time2a</td></tr>
+<tr><td>DNP3</td><td>TCP/UDP / 20000</td><td>链路帧 0x0564 + 每 16B 一个 CRC；应用层对象组/变体</td><td>非请求响应、Class1/2/3 事件、带时标</td></tr>
+<tr><td>BACnet</td><td>UDP / 47808</td><td>APDU 服务 + 对象/属性模型</td><td>COV 订阅、ReadPropertyMultiple</td></tr>
+<tr><td>IPC CFX</td><td>AMQP 1.0 / 5672</td><td>Topic + JSON Schema 定义的 CFX 消息</td><td>为什么选 AMQP：消息级确认/流控/可靠传输</td></tr>
+<tr><td>MTConnect</td><td>HTTP / 5000</td><td>probe / current / sample</td><td>拉模式、语义强但实时性弱</td></tr>
+<tr><td>SECS/GEM</td><td>HSMS / 5000</td><td>10 字节消息头 + SxFy 数据项</td><td>半导体必备；W-bit 与 T3/T5 超时</td></tr>
+</table>
+
+<h2 id="bytes"><span class="num">4</span>字节级工具箱 + Go 代码</h2>
+<p>协议之间的差异，80% 就是这五件事的组合：端序、位域、BCD、浮点字序、时标。下面代码都可以直接放进你的客户端库，零依赖。</p>
+
+<h4>1）分帧：长度前缀读满一帧（Modbus TCP）</h4>
+<pre><code>func readFrame(r io.Reader) ([]byte, error) {
+    head := make([]byte, 7)
+    if _, err := io.ReadFull(r, head); err != nil { return nil, err }
+    n := int(binary.BigEndian.Uint16(head[4:6])) <span class="c">// Length = 单元ID + PDU</span>
+    if n &lt; 2 || n &gt; 254 { return nil, ErrBadLength }
+    pdu := make([]byte, n-1)
+    if _, err := io.ReadFull(r, pdu); err != nil { return nil, err }
+    return append(head, pdu...), nil
+}</code></pre>
+
+<h4>2）CRC16/Modbus（poly 0x8005 反射为 0xA001，init 0xFFFF）</h4>
+<pre><code>func crc16Modbus(b []byte) uint16 {
+    crc := uint16(0xFFFF)
+    for _, c := range b {
+        crc ^= uint16(c)
+        for i := 0; i &lt; 8; i++ {
+            if crc&amp;1 != 0 { crc = crc&gt;&gt;1 ^ 0xA001 } else { crc &gt;&gt;= 1 }
+        }
+    }
+    return crc <span class="c">// 发送时低字节在前</span>
+}</code></pre>
+
+<h4>3）32 位浮点四种字序（现场最常见的数据错因）</h4>
+<pre><code>func toUint32(order string, b []byte) uint32 {
+    switch order {
+    case "ABCD": return uint32(b[0])&lt;&lt;24 | uint32(b[1])&lt;&lt;16 | uint32(b[2])&lt;&lt;8 | uint32(b[3])
+    case "CDAB": return uint32(b[2])&lt;&lt;24 | uint32(b[3])&lt;&lt;16 | uint32(b[0])&lt;&lt;8 | uint32(b[1])
+    case "BADC": return uint32(b[1])&lt;&lt;24 | uint32(b[0])&lt;&lt;16 | uint32(b[3])&lt;&lt;8 | uint32(b[2])
+    case "DCBA": return uint32(b[3])&lt;&lt;24 | uint32(b[2])&lt;&lt;16 | uint32(b[1])&lt;&lt;8 | uint32(b[0])
+    }
+    return 0
+}
+<span class="c">// 用法：math.Float32frombits(toUint32("CDAB", b))</span>
+<span class="c">// 校验：写 123.456 读回比对，别靠厂商手册猜</span></code></pre>
+
+<h4>4）MQTT Remaining Length（最多 4 字节 varint）</h4>
+<pre><code>func readRemainingLen(r io.ByteReader) (int, error) {
+    val, mul := 0, 1
+    for i := 0; i &lt; 4; i++ {
+        b, err := r.ReadByte()
+        if err != nil { return 0, err }
+        val += int(b&amp;0x7F) * mul
+        if b&amp;0x80 == 0 { return val, nil }
+        mul *= 128
+    }
+    return 0, ErrMalformed
+}
+
+func writeRemainingLen(n int, w *bytes.Buffer) {
+    for {
+        b := byte(n % 128)
+        if n /= 128; n &gt; 0 { b |= 0x80 }
+        w.WriteByte(b)
+        if n == 0 { return }
+    }
+}</code></pre>
+
+<h4>5）CP56Time2a（IEC 104 时标，7 字节，毫秒小端）</h4>
+<pre><code>func parseCP56(b []byte) (time.Time, bool) {
+    ms := int(binary.LittleEndian.Uint16(b[0:2]))
+    min, hour := int(b[2]&amp;0x3F), int(b[3]&amp;0x1F)
+    day, mon, yr := int(b[4]&amp;0x1F), int(b[5]&amp;0x0F), int(b[6]&amp;0x7F)
+    invalid := b[2]&amp;0x80 != 0 || b[3]&amp;0x80 != 0 || b[6]&amp;0x80 != 0 <span class="c">// IV 位</span>
+    t := time.Date(2000+yr, time.Month(mon), day, hour, min, ms/1000, (ms%1000)*1e6, time.UTC)
+    return t, invalid
+}</code></pre>
+<p class="note">IV=Invalid 必须传递到质量码：设备时钟不可信时，平台上会出现 1970/2099 的野点。现场「时标乱跳」先查设备时钟，不是查网关。</p>
+
+<h2 id="gw"><span class="num">5</span>网关设计</h2>
+<p>五段式管道：<b>驱动/会话 → 采集调度 → 解析规范化 → 缓冲(WAL) → 北向上行</b>，外加控制面与观测面。每一段都必须可配置、可观测、可单独失败。</p>
+
+<h4>接口定得小，驱动才好写（可靠性放框架）</h4>
+<pre><code>type Driver interface {
+    Open(ctx context.Context, cfg DeviceCfg) error
+    Read(ctx context.Context, reqs []PointReq) ([]Sample, error)
+    Write(ctx context.Context, reqs []WriteReq) ([]WriteResult, error)
+    Health() Health
+    Close() error
+}
+
+type Sample struct {
+    DeviceID, PointID string
+    Value   any      <span class="c">// int64 / float64 / bool / string</span>
+    Quality Quality  <span class="c">// Good / Bad / Uncertain + 原因码</span>
+    TS      int64    <span class="c">// 设备时标，拿不到用采集时刻</span>
+    Seq     uint64   <span class="c">// 幂等键的一部分</span>
+}</code></pre>
+
+<div class="grid2">
+  <div class="card l">
+    <h4>框架必须替驱动做的事</h4>
+    <ul>
+      <li>重连：退避 + 抖动 + 上限；断连期间质量码置 Bad，不伪造值</li>
+      <li>超时：每请求独立 deadline；超时不等于设备故障，先重试一次</li>
+      <li>合并：同功能码 + 地址连续（或间隔 &lt; 阈值）合并；不超协议上限</li>
+      <li>分片：按设备/寄存器块切分，失败只重试失败的分片</li>
+      <li>限速：单设备串行、单总线串行、全局并发上限</li>
+      <li>补采：记录成功水位，恢复后按时间窗回补</li>
+    </ul>
+  </div>
+  <div class="card g">
+    <h4>新协议接入清单（2 天判据）</h4>
+    <ul>
+      <li>编解码器：纯函数、可单测、无 IO</li>
+      <li>会话状态机：握手 / 心跳 / 关闭</li>
+      <li>错误映射：协议码 → 统一错误分类（comm / config / device）</li>
+      <li>注册：一个 init 函数挂到驱动表，核心零改动</li>
+    </ul>
+  </div>
+</div>
+
+<h4>可靠性四件套</h4>
+<table>
+<tr><th style="width:170px">机制</th><th>做法</th></tr>
+<tr><td>至少一次 + 幂等</td><td>上行 QoS1 必重发；平台侧按 (deviceId, pointId, ts, seq) 去重，窗口覆盖最长断网时间</td></tr>
+<tr><td>本地 WAL + 水位</td><td>先写本地再发；发送成功才推进 offset。崩溃恢复从这里续，不依赖内存队列</td></tr>
+<tr><td>补传限速与优先级</td><td>补传 ≤ 现场上行 30%；独立 topic 前缀 + 批量打包，不挤占实时数据</td></tr>
+<tr><td>时标来源唯一</td><td>设备时标优先，其次网关收到时刻，绝不混用；网关不做乱序修复（除非协议保证）</td></tr>
+</table>
+
+<h4>三个容量公式（方案里必须出现数字）</h4>
+<table>
+<tr><th style="width:150px">维度</th><th>估算</th></tr>
+<tr><td>上行带宽</td><td>1000 点/s × 40B × 8 = 320 kbps；4G 上行 2Mbps 现场最多约 6000 点/s（留 50% 余量）</td></tr>
+<tr><td>断网缓存</td><td>1000 点/s × 86400 × 3 = 2.59 亿条 × 40B ≈ 10.4 GB；压缩（delta + varint）后 ≈ 2.6 GB</td></tr>
+<tr><td>长连接内存</td><td>10 万连接 × (goroutine 4KB + 缓冲 8KB + TLS ~10KB) ≈ 2–3 GB；需连接分片 + 批量 flush</td></tr>
+</table>
+
+<h2 id="sd"><span class="num">6</span>系统设计三题（附答题骨架）</h2>
+<div class="card l">
+  <b>Q1：10 万设备接入怎么做？</b>
+  <p class="a">接入层无状态（只做鉴权/限流/会话）→ 按 deviceID 哈希分片到多个接入节点 → Broker 集群 + 共享订阅消费 → 数据落 TSDB 前做批量写与背压 → 元数据（点表/资产）独立服务 + 本地缓存。要点：先算连接内存与消息速率，再谈分片；单机瓶颈通常不在 CPU 而在文件描述符与锁竞争。</p>
+</div>
+<div class="card l">
+  <b>Q2：消息堆积怎么办？</b>
+  <p class="a">先判断是「生产快」还是「消费慢」（看 lag 曲线斜率与消费耗时分布）→ 消费侧扩并行 / 批处理 / 减少每消息一次写库 → 检查是否 RocksDB 落盘导致 IO 打满 → 最后才考虑降级（采样率、死区、只保 alarm）。反压必须一路传回采集侧，而不是无限堆内存。</p>
+</div>
+<div class="card l">
+  <b>Q3：断网 3 天数据怎么补？</b>
+  <p class="a">本地 WAL 容量按公式预留（约 2.6 GB 压缩后）+ 补传限速 30% + 独立 topic 前缀避免挤占实时 + 平台确认水位后再删本地 + 补传期间优先保实时（有界队列丢旧）。验收：kill 网关进程、拔网 72h、恢复后数据条数与抽样值一致、无重复。</p>
+</div>
+
+<h2 id="interview"><span class="num">7</span>面试 20 题（点击展开答案要点）</h2>
+<p class="note">回答结构建议：结论 → 机制 → 现场例子。只讲机制不给例子，会被认为没做过。</p>
+
+<details><summary>1. Modbus TCP 和 RTU 的区别，为什么 RTU 需要 3.5 字符间隔？</summary>
+<div class="a">TCP 有 MBAP 长度字段可定界；RTU 跑在串行总线上没有长度字段，只能靠总线静默（≥3.5 字符时间）+ CRC 定界。所以 RTU 对时序更敏感，也更容易受干扰；TCP 则要处理粘包。</div></details>
+
+<details><summary>2. 为什么 Modbus 没有会话、心跳还能用几十年？</summary>
+<div class="a">它是「总线上的主从问答」：主站轮询即探活，从站无状态、实现极简，成本低、易移植。代价是没有事件上报（只能轮询）、没有身份与安全。这正是 OPC UA / MQTT 出现的场景缺口。</div></details>
+
+<details><summary>3. 一次 Modbus 读失败，你怎么判断是网络还是协议？</summary>
+<div class="a">分层证伪：ping/ARP → TCP 三次握手（SYN 无 ACK 是网络/防火墙）→ 有请求无响应（站号/路由/485 接线）→ 有响应但 Length/CRC 不符（分帧或网关截断）→ 功能码高位为 1（协议语义，直接看异常码）。</div></details>
+
+<details><summary>4. 事务 ID 有什么用？单设备串行还需要校验吗？</summary>
+<div class="a">用于把并发响应匹配回请求，防串包。即使单设备串行也要校验：网关转发、上位机抢占、迟到响应都会让上一条的响应被当成本次的。</div></details>
+
+<details><summary>5. 32 位浮点读出来是乱码，怎么排查？</summary>
+<div class="a">四种字序（ABCD/CDAB/BADC/DCBA）逐一试；用已知值（123.456）写入再读回比对；确认是 IEEE754 单精度而非整型缩放；确认单位/量程换算是否二次应用。</div></details>
+
+<details><summary>6. MQTT QoS2 真的能保证恰好一次吗？</summary>
+<div class="a">在单 Broker 内是「应用层恰好一次投递」，靠四次握手的状态机。但端到端（设备→Broker→桥接→多消费者）仍可能重复，所以业务必须幂等。我一般用 QoS1 + 幂等键，比 QoS2 便宜且可解释。</div></details>
+
+<details><summary>7. 遗嘱消息解决什么问题？和心跳超时有什么区别？</summary>
+<div class="a">遗嘱由 Broker 在检测到连接异常断开时代发，让订阅方立刻知道「这个设备离线」。区别：心跳是设备主动证明活着，遗嘱是 Broker 代为宣告死亡；配合 Will Delay 可避免网络抖动导致的误报。</div></details>
+
+<details><summary>8. 共享订阅为什么是平台扩容的关键？</summary>
+<div class="a">$share/group/topic 让多个消费者竞争同一条消息，天然负载均衡，扩实例即扩吞吐，并且不需要改主题设计。没有它，多实例就得自己做分区或抢锁。</div></details>
+
+<details><summary>9. Sparkplug B 为什么要有 alias 和 seq？</summary>
+<div class="a">alias：NBIRTH 里建立 name→alias 映射，NDATA 只发 2 字节别名，体积能压到 1/3，4G 计费下差别巨大。seq：0–255 循环序号，接收侧可检测丢包与乱序。bdSeq 则把 NDEATH 绑定到具体会话，避免重启后旧遗言把新会话误标离线。</div></details>
+
+<details><summary>10. OPC UA 为什么用二进制而不是 JSON？</summary>
+<div class="a">解析成本（TLV 定长头、无字符串键）、带宽（嵌入式/窄带）、确定性编码（易于低端设备与硬件实现）。JSON（UA-JSON）只在 Web 客户端、REST 网关、调试场景用。</div></details>
+
+<details><summary>11. OPC UA 消息为什么要 Chunk 分块？</summary>
+<div class="a">HELF/ACKF 先协商收发缓冲区大小，一条 Read 可能返回上万点数组，超过缓冲区就必须切片；每块 8 字节头（SequenceNumber + RequestId）。丢块会导致整个请求失败，所以安全通道层要能重建。</div></details>
+
+<details><summary>12. 「重连了还是没数据」，你怎么查？</summary>
+<div class="a">三层分离：SecureChannel（Token 是否过期，需重发 OPN）→ Session（是否过期，需 ActivateSession/TransferSession）→ Subscription（会话失效后被清空，必须重建 MonitoredItem）。通常只修了第一层。</div></details>
+
+<details><summary>13. OPC UA 的建模粒度怎么选？</summary>
+<div class="a">三层对象（设备/通道/点位）+ 标准 VariableType + 工程单位与量程，是 MES 能直接消费的最小语义集。代价是 Browse 开销与映射成本；如果下游只是画曲线，扁平 tag 更快。取舍取决于「谁消费这份模型」。</div></details>
+
+<details><summary>14. OPC UA PubSub 和 Client/Server 的区别？</summary>
+<div class="a">C/S 是有会话的点对点请求响应；PubSub 无会话，通过 UDP 多播或 MQTT 做 1:N 分发，低时延、易扩展，适合大规模实时数据与 TSN 场景。</div></details>
+
+<details><summary>15. 三菱 MC 为什么容易出错？</summary>
+<div class="a">小端（和 Modbus 相反）、X/Y 八进制编号、软元件代码表、3E 帧无序列号（并发串包）、结束代码语义（C051/C056/C059/C05B）。五个坑叠在一起，第一次写必错。</div></details>
+
+<details><summary>16. IEC 104 的 APDU 长度字段为什么只有 1 字节？</summary>
+<div class="a">设计目标是窄带远动（早期 1200bps），APDU 上限 255 字节足够承载一个 ASDU；超出就分多帧或多 ASDU。这也是它不适合大块数据传输的原因。</div></details>
+
+<details><summary>17. 网关怎么做到「至少一次」又不让平台重复入库？</summary>
+<div class="a">上行 QoS1 重发 + 幂等键（deviceId, pointId, ts, seq）+ 平台侧去重窗口（覆盖最长断网时间）+ 本地 WAL 水位。语义上就是「业务恰好一次」，不需要分布式事务。</div></details>
+
+<details><summary>18. 单机 10 万 MQTT 连接，瓶颈在哪？</summary>
+<div class="a">内存（每连接 goroutine + 缓冲 + TLS 会话 ≈ 20KB → 2GB+）、文件描述符、锁竞争与 GC。做法：连接分片、批量 flush、避免每消息一次系统调用、用对象池复用缓冲。</div></details>
+
+<details><summary>19. 怎么保证「新协议接入不改核心」？</summary>
+<div class="a">Driver 只做编解码与会话；重连/超时/合并/分片/限速/补采/质量码全部在框架；驱动通过注册表挂载；点表与协议解耦（Point 有 addr 的协议私有字段）。验收标准：新驱动一个包 + 一个 init + 一份配置。</div></details>
+
+<details><summary>20. 你的网关和 Kepware / EMQX Neuron 有什么不同？</summary>
+<div class="a">答「定位差异 + 具体取舍」而不是「我的更好」：例如更贴合 SMT 产线语义（CFX/工单/报警）、支持现场弱网补传策略、可裁剪到 ARM 低资源、能按客户点表规范生成 UA 信息模型。承认对方在协议覆盖与生态上的优势。</div></details>
+
+<h2 id="lab"><span class="num">8</span>抓包与实验清单</h2>
+<table>
+<tr><th style="width:150px">实验</th><th>怎么做</th><th style="width:280px">要看到的证据</th></tr>
+<tr><td>Modbus TCP 基线</td><td>Modbus Poll / 自写客户端 读 40001</td><td>MBAP 各字段 + Length 与实收字节一致</td></tr>
+<tr><td>异常码复现</td><td>故意读 40000（偏 1）、读 200 个寄存器、读不存在的站号</td><td>异常码 02 / 03 / 超时三态</td></tr>
+<tr><td>粘包复现</td><td>一次 Read 读两条响应（用 TCP 拼接或压测）</td><td>分帧代码能把两条切开</td></tr>
+<tr><td>RTU 干扰复现</td><td>485 上并联干扰源或改波特率不匹配</td><td>CRC 错帧 + 重试退避日志</td></tr>
+<tr><td>MQTT 握手</td><td>nc/tcpdump 抓 1883，手写 CONNECT</td><td>varint 长度 + CONNACK 原因码</td></tr>
+<tr><td>遗嘱验证</td><td>带 Will 连接后 kill -9</td><td>订阅方立刻收到遗言</td></tr>
+<tr><td>QoS1 重复</td><td>收到 PUBLISH 后不回 PUBACK</td><td>Broker 重发且 DUP=1</td></tr>
+<tr><td>OPC UA 建链</td><td>UaExpert 连自写 Server，抓 4840</td><td>HELF/ACKF + OPN 后密文</td></tr>
+<tr><td>会话失效</td><td>服务端重启或断网 2 分钟后恢复</td><td>BadSessionIdInvalid → 重建订阅</td></tr>
+<tr><td>断网 72h（可缩到 72min）</td><td>拔网 + 持续采集 + 恢复</td><td>条数一致、抽样值一致、无重复</td></tr>
+</table>
+
+<h2 id="res"><span class="num">9</span>资源与输出</h2>
+<div class="grid2">
+  <div class="card p">
+    <h4>规范（只读字段/状态机/错误码三部分）</h4>
+    <ul>
+      <li>Modbus Application Protocol V1.1b3 + Modbus over Serial Line</li>
+      <li>MQTT 5.0 OASIS 规范（第 3 章报文格式必读）</li>
+      <li>OPC UA Part 3（地址空间）、Part 4（服务）、Part 6（映射）、Part 14（PubSub）</li>
+      <li>Sparkplug B 规范（Eclipse Foundation）</li>
+      <li>IEC 60870-5-104 / DNP3 应用层概述</li>
+      <li>IPC CFX / MTConnect 消息定义</li>
+    </ul>
+  </div>
+  <div class="card g">
+    <h4>代码与工具</h4>
+    <ul>
+      <li>读源码：goburrow/modbus（短小）、gopcua/opcua（结构清晰）、paho.mqtt.golang</li>
+      <li>Wireshark + modbus/opcua/mqtt 解析器；OPC UA 需导入私钥</li>
+      <li>UaExpert、Modbus Poll/Slave、MQTTX、EMQX Dashboard</li>
+      <li>Go：net/bufio/binary、pprof、go test -bench、github.com/stretchr/testify</li>
+      <li>压测：mqtt-bench、自定义 conn flood + pprof</li>
+    </ul>
+  </div>
+</div>
+
+<div class="card o">
+  <h4>输出计划（专家的门票不是知识，是被引用的产出）</h4>
+  <ol>
+    <li><b>M3</b>：《手写 Modbus 客户端：从 12 个字节到一次可靠采集》</li>
+    <li><b>M6</b>：《可插拔协议网关的 Driver 接口设计（附 Go 实现）》</li>
+    <li><b>M9</b>：《10 万连接边缘接入的容量与背压实践》</li>
+    <li><b>M12</b>：《从 Sparkplug B 到 OPC UA：一份点表怎么变成两种信息模型》</li>
+  </ol>
+  <p class="note" style="margin-bottom:0">每篇都要求：一个可运行的仓库 + 一份抓包/压测数据 + 一段取舍说明。三者齐了才算「有说服力的输出」。</p>
+</div>
+
+<hr>
+<p class="note">配套画布：<code>00-能力模型与12个月路线图</code> / <code>01-传输分帧与Modbus-MQTT字节拆解</code> / <code>02-OPC-UA架构-三菱MC-字节级与排障</code> / <code>03-边缘网关架构与可靠性设计</code>。全部可在 excalidraw.com 直接打开编辑。</p>
+
+</main>
+</div>
+</body>
+</html>
